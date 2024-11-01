@@ -4,7 +4,6 @@ channels:
   - defaults
 dependencies:
   - python=3.11.1
-  - numpy
   - pandas
   - scikit-learn
   - pytesseract
@@ -12,6 +11,7 @@ dependencies:
   - pillow
   - opencv
   - matplotlib
+  - python-dotenv # note to me: might be pip, install and recheck for this 
   - pip
   - pip:
       - openai
