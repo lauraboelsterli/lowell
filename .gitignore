@@ -169,3 +169,5 @@ easyocrforme.py
 easyocr1.py
 tessearct_pillow.py
 tesseract2.py
+
+.DS_Store
