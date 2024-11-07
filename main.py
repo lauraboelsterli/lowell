@@ -5,7 +5,7 @@ import json
 import sqlite3
 import chatgpt as chat  # my own file imports
 
-def get_docs(clinet, folder_path):
+def get_docs(client, folder_path):
     '''
     will make this function to loop thorugh all data from lowell from each catalog/folder 
     but for now, as im building the proj and testing things, it's just an image path (so folder_path=image_path atm)
