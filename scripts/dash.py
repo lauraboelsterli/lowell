@@ -1,5 +1,5 @@
 import panel as pn
-import query as query
+import data_pipeline.query as query
 import pandas as pd 
 
 # Loads javascript dependencies and configures Panel (required)

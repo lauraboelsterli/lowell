@@ -1,11 +1,11 @@
 '''need to still organize this file into functions, but it uploading for testing purposes '''
 
-from chat_api import OpenAI 
-from web_scrape import Scraper
+from api.chat_api import OpenAI 
+from data_pipeline.web_scrape import Scraper
 import fitz  # PyMuPDF
 import json
 import os
-import db_insert as sql
+import database.db_insert as sql
 
 
 def main():
