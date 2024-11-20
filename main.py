@@ -1,35 +1,141 @@
-import os
-from openai import OpenAI
-from dotenv import load_dotenv
+'''need to still organize this file into functions, but it uploading for testing purposes '''
+
+from chat_api import OpenAI 
+from web_scrape import Scraper
+import fitz  # PyMuPDF
 import json
-import sqlite3
-import chatgpt as chat  # my own file imports
-
-def get_docs(client, folder_path):
-    '''
-    will make this function to loop thorugh all data from lowell from each catalog/folder 
-    but for now, as im building the proj and testing things, it's just an image path (so folder_path=image_path atm)
-    '''
-    chat_output = chat.chatgpt(client, folder_path)
-
-    return chat_output 
-
+import os
 
 
 def main():
-    # Load environment variables from .env file
-    load_dotenv()
-    api_key = os.getenv("OPENAI_API_KEY")
-    if api_key is None:
-        raise ValueError("set the OPENAI_API_KEY in a .env file")
-    client = OpenAI(api_key=api_key)
-    # for this example + api call with the system paramter i was talking about is re the pluto envelope
-    # which can be found on the lowell web on https://collectionslowellobservatory.omeka.net/items/show/1420 
-    image_path = "testing_documents/pluto_envelope.jpg"
+    BASE_URL = "https://collectionslowellobservatory.omeka.net/items/browse"
+    ITEM_BASE_URL = "https://collectionslowellobservatory.omeka.net"
+    DOWNLOAD_FOLDER = "lowell_downloads"
+    SCRAPEME_LIST = ['subject', 'description', 'creator', 'date', 'format', 'language', 'type', 'identifier']
+    CACHE_FILE = "catalog_metadata.json"
+    openai_api = OpenAI()
 
-    response = get_docs(client, image_path)
-    print(response )
+    scraper = Scraper(BASE_URL, ITEM_BASE_URL, DOWNLOAD_FOLDER, SCRAPEME_LIST)
+
+    # Scrape and download metadata and files
+    max_items_to_download = 10  # testing limit for donwload and webscraping 
+    scraper.scrape_and_download(max_items=max_items_to_download, cache_file=CACHE_FILE)
+
+    # Folder containing PDFs to process
+    folder_path = DOWNLOAD_FOLDER
+    catalog_limit = 1  # Limit to api processing 
+    page_limit = 1 # Limit to api processing 
+    final_doc_output = []
+    total_catalogs_processed = 0
+
+    for filename in os.listdir(folder_path):
+        if total_catalogs_processed >= catalog_limit:
+            print("Reached catalog processing limit. Stopping.")
+            break
+
+        if filename.endswith('.pdf'):
+            catalog_id = os.path.splitext(filename)[0]  
+            file_path = os.path.join(folder_path, filename)
+            # Retrieve metadata for this catalog
+            catalog_metadata = scraper.get_metadata_by_id(catalog_id)
+            # print(f"Metadata for catalog {catalog_id}: {catalog_metadata}")
+            if catalog_metadata:
+                print(f"Processing metadata for catalog {catalog_id}: {catalog_metadata}")
+                total_catalogs_processed += 1
+            else:
+                print(f"No metadata found for catalog {catalog_id}.")
+
+            # get tailored system content for every catalog
+            system_content = f"""
+            You are a helpful assistant analyzing and extracting information from historical astronomy documents.
+            This document is part of a catalog titled "{catalog_metadata.get('Title', 'Unknown Title')}" and is a 
+            {catalog_metadata.get('Format', 'Unknown Format')} of {catalog_metadata.get('Type', 'Unknown Type')} in {catalog_metadata.get('Language', 'Unknown Language')},
+            created by {catalog_metadata.get('Creator', 'an unknown author')} on {catalog_metadata.get('Date', 'an unknown date')}.
+            Subject keywords associated with this catalog include: {catalog_metadata.get('Subject', 'No subject keywords available')}.
+            Description: {catalog_metadata.get('Description', 'No additional description available')}.
+
+            Your goal is to provide a comprehensive and accurate summary of the document's content with a focus on:
+            - Key astronomy-related terms and themes mentioned.
+            - Important dates, observations, and any references to instruments or methodologies used.
+            - Notable insights or discoveries related to astronomy, as presented by the author or others.
+
+            Ensure that the summary captures the core essence of the document, highlighting relevant terms, dates, instruments, and observations as fully as possible based on the context of this catalog.
+            """
+
+            # Define the user prompt
+            prompt_content = '''
+            Extract the following from this astronomy archive document:
+            - Metadata (Author, Date, Title)
+            - A summary of the document's content.
+            - Astronomy-related terms mentioned in the document.
+            '''
+
+            # Define JSON schema for a structured output
+            json_schema = {
+                "name": "astronomy_archive_response",
+                "schema": {
+                    "type": "object",
+                    "properties": {
+                        "metadata": {
+                            "type": "object",
+                            "properties": {
+                                "author": {"type": "string"},
+                                "date": {"type": "string"},
+                                "title": {"type": "string"}
+                            },
+                            "required": ["author", "date", "title"],
+                            "additionalProperties": False
+                        },
+                        "summary": {"type": "string"},
+                        "astronomy_terms": {
+                            "type": "array",
+                            "items": {"type": "string"}
+                        }
+                    },
+                    "required": ["metadata", "summary", "astronomy_terms"],
+                    "additionalProperties": False
+                },
+                "strict": True
+            }
+    
+
+            # Open the PDF
+            pdf = fitz.open(file_path)
+            # total_catalogs_processed += 1
+            print(f"Processing catalog: {catalog_id}")
+
+            pages_processed = 0
+            for page_num in range(pdf.page_count):
+                if pages_processed >= page_limit:
+                    print("Reached page processing limit. Stopping.")
+                    break
+                pages_processed +=1
+                try:
+                    # Get the page
+                    page = pdf[page_num]
+                    
+                    # Process page content (integrate with your ChatGPT API logic)
+                    chat_output = openai_api.extract_info(model="gpt-4o", page=page, system_content=system_content, prompt_content=prompt_content, json_schema=json_schema )
+
+                    # Parse the JSON output from the API
+                    parsed_output = json.loads(chat_output)
+
+                    # Collect data for the final output
+                    final_doc_output.append({
+                        'catalog_id': catalog_id,
+                        'page_num': page_num + 1,
+                        'metadata': parsed_output.get("metadata", {}),
+                        'summary': parsed_output.get("summary", ""),
+                        'astronomy_terms': parsed_output.get("astronomy_terms", [])
+                    })
+                except Exception as e:
+                    print(f"Error processing page {page_num + 1} in file {filename}: {e}")
+                    continue
+
+            pdf.close()
+
+    print(final_doc_output)
+    print(f"Processing complete. {len(final_doc_output)} pages processed.")
 
 
-    # once i get this to work, check batch processing for more effective api calling in large quantities 
 main()
