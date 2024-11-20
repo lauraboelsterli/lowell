@@ -9,6 +9,11 @@ dependencies:
   - python-dotenv 
   - pip
   - sqlite
+  - requests
+  - beautifulsoup4
+  - openai 
+  - panel 
+  - watchfiles 
   - pip:
-      - openai
+      - pymupdf
 
