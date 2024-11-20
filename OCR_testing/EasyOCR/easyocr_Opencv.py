@@ -6,7 +6,7 @@ import easyocr
 import matplotlib.pyplot as plt
 
 # image_path = 'documents/tabular.tiff'  
-image_path = 'documents/structured_text.png'  
+image_path = 'OCR_testing/documents/structured_text.png'  
 image = cv2.imread(image_path)
 
 gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)

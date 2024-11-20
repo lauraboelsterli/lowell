@@ -16,7 +16,7 @@ def pre_process_image(image_path):
 
 
 # processed_img = pre_process_image("documents/arithmetic.png")
-processed_img = pre_process_image("documents/tabular.tiff")
+processed_img = pre_process_image("OCR_testing/documents/tabular.tiff")
 
 # ocr process:
 text_extracted = pytesseract.image_to_string(processed_img)

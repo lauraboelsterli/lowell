@@ -7,7 +7,7 @@ import easyocr
 import pandas as pd
 
 # READ IMAGE
-img = cv2.imread('documents/tabular.tiff')
+img = cv2.imread('OCR_testing/documents/tabular.tiff')
 # img = cv2.imread('documents/structured_text.png')
     
 reader = easyocr.Reader(['en'])

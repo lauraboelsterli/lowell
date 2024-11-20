@@ -21,7 +21,7 @@ def encode_image(image_path):
   with open(image_path, "rb") as image_file:
     return base64.b64encode(image_file.read()).decode('utf-8')
 
-image_path = "documents/text_arithmetic.png"
+image_path = "OCR_testing/documents/text_arithmetic.png"
 
 base64_image = encode_image(image_path)
 

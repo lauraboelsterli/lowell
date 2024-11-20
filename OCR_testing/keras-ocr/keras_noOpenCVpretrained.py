@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 # using their pretrained model 
 pipeline = keras_ocr.pipeline.Pipeline()
 # image_path = 'documents/tabular.tiff'
-image_path = 'documents/structured_text.png'
+image_path = 'OCR_testing/documents/structured_text.png'
 image = keras_ocr.tools.read(image_path)
 
 # ocr

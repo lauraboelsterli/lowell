@@ -8,7 +8,7 @@ import cv2
 # using their pretrained model 
 pipeline = keras_ocr.pipeline.Pipeline()
 # image_path = 'documents/tabular.tiff'
-image_path = 'documents/structured_text.png'
+image_path = 'OCR_testing/documents/structured_text.png'
 image = cv2.imread(image_path)
 # Convert to grayscale
 gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)

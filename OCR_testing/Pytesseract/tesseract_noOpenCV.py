@@ -2,7 +2,7 @@ import pytesseract
 from PIL import Image
 
 # image_path = "documents/arithmetic.png"
-image_path = "documents/tabular.tiff"
+image_path = "OCR_testing/documents/tabular.tiff"
 img = Image.open(image_path)
     
 # ocr process:
