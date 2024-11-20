@@ -171,3 +171,11 @@ tessearct_pillow.py
 tesseract2.py
 
 .DS_Store
+
+trash/
+
+data/
+
+db_trash/
+
+non_ood/
