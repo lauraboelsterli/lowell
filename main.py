@@ -5,6 +5,7 @@ from web_scrape import Scraper
 import fitz  # PyMuPDF
 import json
 import os
+import db_insert as sql
 
 
 def main():
@@ -23,8 +24,8 @@ def main():
 
     # Folder containing PDFs to process
     folder_path = DOWNLOAD_FOLDER
-    catalog_limit = 1  # Limit to api processing 
-    page_limit = 1 # Limit to api processing 
+    catalog_limit = 0  # Limit to api processing 
+    page_limit = 0 # Limit to api processing 
     final_doc_output = []
     total_catalogs_processed = 0
 
@@ -136,6 +137,37 @@ def main():
 
     print(final_doc_output)
     print(f"Processing complete. {len(final_doc_output)} pages processed.")
+
+
+    db_path = "starchive.db"
+    mock_file_path = "two_cat_testing.json"
+    # Load mock data
+    # mock_data = load_mock_output(mock_file_path)
+
+    with open(mock_file_path, "r") as file:
+        mock_data = json.load(file)
+
+    for record in mock_data:
+        # Extract necessary fields for insertion
+        processed_docs = {
+            'page_num': record['page_num'],
+            'catalog_id': record['catalog_id'],
+            'metadata': record['metadata'],
+            'summary': record['summary'],
+            'astronomy_terms': record['astronomy_terms']
+        }
+
+        # Extract catalog identifier (directly from record['catalog_id'])
+        identifier = record['catalog_id']
+
+        # Retrieve catalog metadata using the identifier
+        # catalog_meta = get_metadata_for_catalog(identifier)
+        catalog_meta = scraper.get_metadata_by_id(identifier)
+        # print(catalog_meta)
+
+        # Insert into database
+        sql.insert_document(db_path, processed_docs, catalog_meta)
+        # for batch in get_docs(download_folder):
 
 
 main()
