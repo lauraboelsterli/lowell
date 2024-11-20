@@ -75,7 +75,6 @@ class MetadataRetrieval:
     def scrape_items(self):
         all_metadata = {}
         # download_counter = count(start=1)
-
         # traversing through all their posted items on their web, item by item
         for page_num in range(1, 162):
             page_url = f"{self.base_url}?page={page_num}"
@@ -106,11 +105,9 @@ class Download:
     def download_pdf(self, pdf_url, identifier="document"):
         self.ensure_folder_exists()
         pdf_path = os.path.join(self.folder, f"{identifier}.pdf")
-
         if os.path.exists(pdf_path):
             print(f"PDF already exists: {pdf_path}, skipping download.")
             return pdf_path
-
         response = requests.get(pdf_url)
         if response.status_code == 200:
             with open(pdf_path, 'wb') as file:
