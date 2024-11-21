@@ -1,6 +1,6 @@
 '''need to still organize this file into functions, but it uploading for testing purposes '''
 
-from api.chat_api import OpenAI 
+from data_pipeline.chat_api import OpenAI 
 from data_pipeline.web_scrape import Scraper
 import fitz  # PyMuPDF
 import json
