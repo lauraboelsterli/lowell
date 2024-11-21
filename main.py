@@ -1,5 +1,5 @@
 '''
-READ lines 162-163 before running!
+READ lines 162-166 before running!
 also, this is  a super messy main which i will come back to organize to make it easier to read '''
 '''
 
@@ -119,8 +119,6 @@ def main():
                 "strict": True
             }
     
-
-            # Open the PDF
             pdf = fitz.open(file_path)
             # total_catalogs_processed += 1
             print(f"Processing catalog: {catalog_id}")
@@ -159,8 +157,11 @@ def main():
     print(f"Processing complete. {len(final_doc_output)} pages processed.")
 
 
-    '''note: if you want to run the api and insert the data into the database, then uncomment the block of code below, if you want 
-    if you want to run the dashboard with the preloaded testing data then go to dash.py and run that instead'''
+    '''
+    note: 
+    if you want to run the api and insert the data into the database, then uncomment the block of code below.
+    if you want to run the dashboard with the preloaded testing data then go to dash.py and run that instead
+    '''
     # output JSON file path
     # mock_file_path = "testing_output.json"
 
@@ -196,13 +197,12 @@ def main():
         identifier = record['catalog_id']
 
         # Retrieve catalog metadata using the identifier
-        # catalog_meta = get_metadata_for_catalog(identifier)
         catalog_meta = scraper.get_metadata_by_id(identifier)
         # print(catalog_meta)
 
-        # Insert into database
+        # Insert into db
         sql.insert_document(db_path, processed_docs, catalog_meta)
-        # for batch in get_docs(download_folder):
+
 
 
 main()
