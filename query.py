@@ -23,8 +23,8 @@ def find_terms_in_multiple_documents(db_path, min_docs=2):
     return df
 
 
-
 def fetch_documents_by_term(db_path, term):
+    # fix this its fetching dupes 
     conn = sqlite3.connect(db_path)
     query = """
     SELECT d.document_id, d.page_num, d.catalog_id, d.title, d.author, d.date, d.summary
@@ -40,7 +40,10 @@ def fetch_documents_by_term(db_path, term):
 # Function to fetch all terms
 def fetch_all_terms(db_path):
     conn = sqlite3.connect(db_path)
-    query = "SELECT term FROM Terms"
+    query = """
+    SELECT term FROM Terms 
+    ORDER BY term ASC
+    """
     df = pd.read_sql_query(query, conn)
     conn.close()
     return df['term'].tolist()
@@ -48,14 +51,16 @@ def fetch_all_terms(db_path):
 def fetch_documents_by_partial_term(db_path, term):
     conn = sqlite3.connect(db_path)
     query = """
-    SELECT d.document_id, d.page_num, d.catalog_id, d.title, d.author, d.date, d.summary
+    SELECT d.page_num, d.catalog_id, d.title, d.author, d.date, d.summary
     FROM Documents d
     JOIN DocumentTerms dt ON d.document_id = dt.document_id
     JOIN Terms t ON dt.term_id = t.term_id
-    WHERE t.term LIKE ?
+    WHERE t.term LIKE ? OR d.author LIKE ? OR d.title LIKE ? OR d.summary LIKE ?
     """
     # Add wildcards around the search term for partial matching
-    df = pd.read_sql_query(query, conn, params=(f"%{term}%",))
+    # df = pd.read_sql_query(query, conn, params=(f"%{term}%",))
+    search_param = f"%{term}%"
+    df = pd.read_sql_query(query, conn, params=(search_param, search_param, search_param, search_param))
     conn.close()
     return df
 
@@ -68,27 +73,24 @@ def fetch_types(db_path):
     df = pd.read_sql_query(query, conn)
     conn.close()
     return df['format'].tolist()
-    # return df 
 
 
+# def main():
+#     db_path = "starchive.db"
+#     tables = ["Documents", "Catalogs", "Terms", "DocumentTerms"]
 
+#     # for table in tables:
+#         # print(f"Table: {table}")
+#         # df = display_table(db_path, table)
+#         # print(df)
+#         # print("\n")
 
-def main():
-    db_path = "starchive.db"
-    tables = ["Documents", "Catalogs", "Terms", "DocumentTerms"]
+#     # terms_in_multiple_docs = find_terms_in_multiple_documents(db_path, min_docs=2)
+#     # print(terms_in_multiple_docs)
 
-    # for table in tables:
-        # print(f"Table: {table}")
-        # df = display_table(db_path, table)
-        # print(df)
-        # print("\n")
+#     print(fetch_types(db_path))
 
-    # terms_in_multiple_docs = find_terms_in_multiple_documents(db_path, min_docs=2)
-    # print(terms_in_multiple_docs)
+#     # process the ten catalogs  after i set everything up in ood 
 
-    print(fetch_types(db_path))
-
-    # process the ten catalogs  after i set everything up in ood 
-
-if __name__ == "__main__":
-    main()
+# if __name__ == "__main__":
+#     main()

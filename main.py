@@ -1,11 +1,32 @@
-'''need to still organize this file into functions, but it uploading for testing purposes '''
+'''
+READ lines 162-163 before running!
+also, this is  a super messy main which i will come back to organize to make it easier to read '''
+'''
 
-from data_pipeline.chat_api import OpenAI 
-from data_pipeline.web_scrape import Scraper
-import fitz  # PyMuPDF
+NEW WORKFLOW based on email:
+I need to now adjust my chatgpt prompt to extract the keywords  of lowell's interest (i have the keywords on the word doc 
+i made yesterday (on screenshot))
+-take only the format of document (this is found in the metadata i extacted, though i still need to perfect 
+he webscraping (see 
+code comments)) and only extract PDFs with the format of photographs ('Black and white photograph'), logbooks ('Observation notes'), 
+observation notes or envelopes
+-with those filtered documentes im downloading process all the photographs to get plate id (unless they can provide 
+me w that dataset)
+    -make a set of all plate ids and then feed that to the chat openai system param to guide the extraction of the logbooks, 
+    obs notes, and envelopes
+    -tell it to return the logbook entries in tabular format 
+    -envelopes and wirting should extarct the necessary info (ra, declination, telescope, etc) and also return it in a tabular fomrat,
+    but if it was not extracted directly from a handwritten tabular format it should be put in a diff output called "non tab tables"
+    this will help me post process the data to ensure accuracy among those documents that are less structured.
+-in db then connect plate ids to rows of data where plate ids match (inverted index)
+'''
+
+from chat_api import OpenAI 
+from web_scrape import Scraper
+import fitz  
 import json
 import os
-import database.db_insert as sql
+import db_insert as sql
 
 
 def main():
@@ -15,7 +36,6 @@ def main():
     SCRAPEME_LIST = ['subject', 'description', 'creator', 'date', 'format', 'language', 'type', 'identifier']
     CACHE_FILE = "catalog_metadata.json"
     openai_api = OpenAI()
-
     scraper = Scraper(BASE_URL, ITEM_BASE_URL, DOWNLOAD_FOLDER, SCRAPEME_LIST)
 
     # Scrape and download metadata and files
@@ -135,14 +155,29 @@ def main():
 
             pdf.close()
 
-    print(final_doc_output)
+    # print(final_doc_output)
     print(f"Processing complete. {len(final_doc_output)} pages processed.")
 
 
+    '''note: if you want to run the api and insert the data into the database, then uncomment the block of code below, if you want 
+    if you want to run the dashboard with the preloaded testing data then go to dash.py and run that instead'''
+    # output JSON file path
+    # mock_file_path = "testing_output.json"
+
+    # # write final_doc_output form openai output to JSON file
+    # try:
+    #     with open(mock_file_path, 'w', encoding='utf-8') as json_file:
+    #         json.dump(final_doc_output, json_file, indent=4, ensure_ascii=False)
+    #     print(f"Data successfully written to {mock_file_path}")
+    # except Exception as e:
+    #     print(f"Error writing to JSON file: {e}")
+
+
+    # with open(mock_file_path, "r", encoding="utf-8") as file:
+    #     mock_data = json.load(file)
+
     db_path = "starchive.db"
     mock_file_path = "two_cat_testing.json"
-    # Load mock data
-    # mock_data = load_mock_output(mock_file_path)
 
     with open(mock_file_path, "r") as file:
         mock_data = json.load(file)
