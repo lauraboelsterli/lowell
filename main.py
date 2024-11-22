@@ -133,7 +133,6 @@ def main():
                     # Get the page
                     page = pdf[page_num]
                     
-                    # Process page content (integrate with your ChatGPT API logic)
                     chat_output = openai_api.extract_info(model="gpt-4o", page=page, system_content=system_content, prompt_content=prompt_content, json_schema=json_schema )
 
                     # Parse the JSON output from the API
