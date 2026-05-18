@@ -1,4 +1,6 @@
 # lowell
+BATCH FILE NOT POSTED ON REPO - can be posted or shown upon request (due to code still being in process of cleaning and adding better comments) 
+
 Text extraction pipeline for Lowell Observatory archives
 
 Instructions:
